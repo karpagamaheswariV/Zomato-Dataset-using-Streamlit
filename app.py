@@ -8,14 +8,20 @@ import plotly.express as px
 st.set_page_config(page_title="Zomato Bangalore Dashboard", layout="wide")
 
 # -------------------------------------------------------------
-# Load the dataset
+# Load the dataset from the project folder
 # -------------------------------------------------------------
-file_path = r"C:\Users\karpa\OneDrive\Desktop\GenAIDataEngineering\zomato_restaurants\zomato_restaurants.csv"
-df = pd.read_csv(file_path)
+file_path = "zomato_restaurants_final.csv"
 
-# Clean rating column
-df['rate_clean'] = df['rate'].str.extract(r'(\d+\.\d+)')
-df['rate_clean'] = df['rate_clean'].astype(float)
+@st.cache_data
+def load_data():
+    df = pd.read_csv(file_path)
+
+    df['rate_clean'] = df['rate'].str.extract(r'(\d+\.\d+)')
+    df['rate_clean'] = df['rate_clean'].astype(float)
+
+    return df
+
+df = load_data()
 
 # Sidebar filters
 st.sidebar.title("Filters")
@@ -157,13 +163,12 @@ fig_sun = px.sunburst(
 )
 st.plotly_chart(fig_sun, use_container_width=True)
 
-
 st.write("""
- Key Insights from EDA
+### Key Insights from EDA
 
-1. Most restaurants are located in Koramangala, BTM, Indiranagar.
-2. North Indian and Chinese are the most popular cuisines.
-3. There is a weak relationship between cost and rating.
-4. Higher votes usually mean better ratings.
+1. Most restaurants are located in Koramangala, BTM, Indiranagar.  
+2. North Indian and Chinese are the most popular cuisines.  
+3. Weak relationship between cost and rating.  
+4. Higher votes usually mean better ratings.  
 5. Majority of restaurants accept online orders.
 """)
